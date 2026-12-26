@@ -1,6 +1,6 @@
 # 💡 每日小知識 (Fun Facts)
 
-🌐 **線上預覽（GitHub Pages）**：[https://github.io](https://github.io)
+🌐 **線上預覽（GitHub Pages）**：[https://potatuuoo.github.io/Fun-Facts](https://potatuuoo.github.io/Fun-Facts)
 
 一個輕量、無廣告、純靜態的每日冷知識網頁應用。支援手機「加入主畫面」作為 Web App 使用，並透過 GitHub Actions 實現題庫目錄自動化更新。
 
