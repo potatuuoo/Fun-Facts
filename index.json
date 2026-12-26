@@ -1,5 +1,4 @@
 [
-  "facts/biology/koala.json",
-  "facts/biology/octopus.json",
-  "facts/science/venus.json"
+  "facts/biology.json",
+  "facts/science.json"
 ]
