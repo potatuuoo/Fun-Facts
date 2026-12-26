@@ -1,0 +1,42 @@
+name: 自動更新 index.json
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'facts/*.json'
+
+permissions:
+  contents: write
+
+jobs:
+  build-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取得最新程式碼
+        uses: actions/checkout@v4
+
+      - name: 掃描 facts 資料夾並產生 index.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const factsDir = "facts";
+            const list = [];
+            if (fs.existsSync(factsDir)) {
+              for (const file of fs.readdirSync(factsDir).sort()) {
+                if (file.endsWith(".json") && !file.startsWith("_")) {
+                  list.push(`facts/${file}`);
+                }
+              }
+            }
+            fs.writeFileSync("index.json", JSON.stringify(list, null, 2) + "\n");
+          '
+
+      - name: 自動提交更新後的 index.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add index.json
+          git diff --staged --quiet || git commit -m "chore: 自動更新 index.json"
+          git push
