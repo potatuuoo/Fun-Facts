@@ -3,7 +3,7 @@ const categoryNames = {
   science: "科學",
   geography: "地理",
   technology: "科技",
-  country: "國家",
+  countries: "國家",
   history: "歷史",
   space: "天文",
   psychology: "心理",
