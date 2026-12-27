@@ -1,4 +1,7 @@
 [
   "facts/biology.json",
-  "facts/science.json"
+  "facts/countries.json",
+  "facts/geography.json",
+  "facts/science.json",
+  "facts/technology.json"
 ]
