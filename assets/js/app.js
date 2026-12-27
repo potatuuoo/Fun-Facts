@@ -45,10 +45,11 @@ function getTodayLabel() {
   return `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 ・ 今日知識`;
 }
 
+// ---
+
 function renderFact(data, badgeText) {
   const card = document.getElementById("factCard");
   card.classList.add("fade");
-
   setTimeout(() => {
     currentFact = data;
     if (badgeText) {
@@ -66,6 +67,13 @@ function renderFact(data, badgeText) {
       imgEl.classList.add("hidden");
       imgEl.removeAttribute("src");
     }
+
+    // 渲染目前這則知識卡片後呼叫
+    window.FunFactsReport?.updateReportLink(currentFact, {
+      // 若倉庫已建立 correction 標籤可打開；未建立建議先省略
+      // label: "correction"
+    });
+
     card.classList.remove("fade");
   }, 120);
 }
@@ -83,7 +91,8 @@ function renderFilterButtons() {
 function selectCategory(folder) {
   selectedFolder = folder;
   renderFilterButtons();
-  if (folder === "all" && allFacts.length > 0) {
+  const hasQuery = Boolean(window.FunFactsSearch?.getQuery());
+  if (folder === "all" && !hasQuery && allFacts.length > 0) {
     const todayPick = allFacts[getDayOfYear() % allFacts.length];
     renderFact(todayPick, getTodayLabel());
   } else {
@@ -92,15 +101,24 @@ function selectCategory(folder) {
 }
 
 function showRandomFact() {
-  const pool = selectedFolder === "all"
-    ? allFacts
-    : allFacts.filter(f => f.folder === selectedFolder);
+  const pool = window.FunFactsSearch
+    ? window.FunFactsSearch.filterFacts(allFacts, selectedFolder)
+    : (selectedFolder === "all" ? allFacts : allFacts.filter(f => f.folder === selectedFolder));
+
   if (pool.length === 0) return;
 
   const candidates = pool.length > 1 ? pool.filter(f => f !== currentFact) : pool;
   const pick = candidates[Math.floor(Math.random() * candidates.length)];
-  const catLabel = selectedFolder === "all" ? "隨機探索" : `${categoryNames[selectedFolder] || selectedFolder}精選`;
-  renderFact(pick, `🎲 ${catLabel}`);
+
+  const q = window.FunFactsSearch?.getQuery() || "";
+  const catLabel = selectedFolder === "all"
+    ? "隨機探索"
+    : `${categoryNames[selectedFolder] || selectedFolder}精選`;
+  const badge = q
+    ? `🎲 ${catLabel}（${q}・${pool.length} 則）`
+    : `🎲 ${catLabel}`;
+
+  renderFact(pick, badge);
 }
 
 function copyFact() {
@@ -112,6 +130,29 @@ function copyFact() {
     setTimeout(() => toast.classList.remove("show"), 2000);
   });
 }
+
+// ---
+
+function onTagSearch(value) {
+  window.FunFactsSearch?.handleSearch(value, {
+    getFacts: () => allFacts,
+    getFolder: () => selectedFolder,
+    renderFact,
+    onEmpty: () => {
+      currentFact = null;
+      document.getElementById("factCategory").textContent = "# 找不到符合的標籤";
+      document.getElementById("factTitle").textContent = "沒有符合此標籤的知識";
+      document.getElementById("factDetail").textContent = "試試看其他關鍵字，或切換回「全部」分類。";
+      const imgEl = document.getElementById("factImage");
+      if (imgEl) {
+        imgEl.classList.add("hidden");
+        imgEl.removeAttribute("src");
+      }
+    }
+  });
+}
+
+// ---
 
 async function init() {
   initTheme();

@@ -12,7 +12,14 @@
 <body>
 
   <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="切換深色模式">🌙</button>
-
+  <div class="search-box">
+    <input
+      type="text"
+      id="tagSearch"
+      placeholder="搜尋標籤（例如：世界之最、極端、海洋生物）..."
+      oninput="onTagSearch(this.value)"
+    />
+  </div>
   <div class="filter-bar" id="filterBar"></div>
 
   <main class="card" id="factCard">
@@ -25,10 +32,14 @@
       <button class="btn-secondary" onclick="showRandomFact()">🎲 隨機一則</button>
       <button class="btn-primary" onclick="copyFact()">📋 複製分享</button>
     </div>
+    <a id="report-fact-link" class="report-link" href="https://github.com/potatuuoo/Fun-Facts/issues/new" target="_blank" rel="noopener noreferrer">
+      ✉️ 回報內容錯誤
+    </a>
   </main>
 
   <div class="toast" id="toast">已複製到剪貼簿！</div>
-
+  <script src="./assets/js/report.js"></script>
+  <script src="./assets/js/search.js"></script>
   <script src="./assets/js/app.js"></script>
 </body>
 </html>
