@@ -74,6 +74,12 @@ function renderFact(data, badgeText) {
       // label: "correction"
     });
 
+    window.FunFactsSubmit?.updateSubmitLink({
+      category: currentFact?.category || ""
+      // 若倉庫有建立 submission 標籤可打開
+      // label: "submission"
+    });
+
     card.classList.remove("fade");
   }, 120);
 }
@@ -133,23 +139,28 @@ function copyFact() {
 
 // ---
 
-function onTagSearch(value) {
-  window.FunFactsSearch?.handleSearch(value, {
-    getFacts: () => allFacts,
-    getFolder: () => selectedFolder,
-    renderFact,
-    onEmpty: () => {
-      currentFact = null;
-      document.getElementById("factCategory").textContent = "# 找不到符合的標籤";
-      document.getElementById("factTitle").textContent = "沒有符合此標籤的知識";
-      document.getElementById("factDetail").textContent = "試試看其他關鍵字，或切換回「全部」分類。";
-      const imgEl = document.getElementById("factImage");
-      if (imgEl) {
-        imgEl.classList.add("hidden");
-        imgEl.removeAttribute("src");
-      }
-    }
-  });
+function onTagSearchEnter(value) {
+  const q = String(value || "").trim();
+  if (!q) {
+    showRandomFact();
+    return;
+  }
+
+  // 若輸入詞跟上次不一樣，先做一次完整搜尋
+  if (window.FunFactsSearch?.getQuery() !== q.toLowerCase()) {
+    onTagSearch(q);
+    return;
+  }
+
+  // 輸入詞沒變時，按 Enter 直接跳到下一則符合的結果
+  const pool = window.FunFactsSearch
+    ? window.FunFactsSearch.filterFacts(allFacts, selectedFolder)
+    : [];
+  if (pool.length === 0) return;
+
+  const currentIdx = pool.indexOf(currentFact);
+  const nextIdx = (currentIdx + 1) % pool.length;
+  renderFact(pool[nextIdx], `🔎 標籤搜尋「${q}」（${nextIdx + 1} / ${pool.length}）`);
 }
 
 // ---
